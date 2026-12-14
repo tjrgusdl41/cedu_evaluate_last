@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>교육평가 시험 대비 마스터</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Noto Sans KR 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --toss-bg: #F4F6F9;
+      --toss-card: #FFFFFF;
+      --toss-blue: #3182F6;
+      --toss-blue-dark: #1B64DA;
+      --toss-blue-light: #E8F3FF;
+      --toss-mint: #00C49A;
+      --toss-mint-light: #E6F9F5;
+      --toss-text-main: #191F28;
+      --toss-text-sub: #4E5968;
+      --toss-text-muted: #8B95A1;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--toss-bg);
+      color: var(--toss-text-main);
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+    }
+
+    /* Toss 스타일 고대비 카드 */
+    .toss-card {
+      background: var(--toss-card);
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(17, 24, 39, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* 객관식 선지 버튼 인터랙션 */
+    .option-card {
+      transition: all 0.16s cubic-bezier(0.2, 0, 0, 1);
+      border-radius: 18px;
+    }
+
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+
+    /* 서술형 핵심 키워드 가림막 스타일 */
+    .kw-blank {
+      display: inline-block;
+      background-color: #E5E8EB;
+      color: transparent;
+      border-radius: 6px;
+      padding: 1px 8px;
+      margin: 1px 0;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .kw-blank:hover {
+      background-color: #D1D6DB;
+    }
+
+    .kw-blank::after {
+      content: '터치';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6B7684;
+    }
+
+    .kw-revealed {
+      display: inline-block;
+      background-color: var(--toss-blue-light);
+      color: var(--toss-blue-dark);
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 1px 8px;
+      margin: 1px 0;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D6DB;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#3182F6] to-[#00C49A] flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">
+          A+
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#191F28] leading-none">
+            교육평가 시험 대비 마스터
+          </h1>
+          <p class="text-[11px] font-medium text-[#8B95A1] mt-1 hidden sm:block">
+            객관식 6문항 실전 + 서술형 2문항 암기·모의답안
+          </p>
+        </div>
+      </div>
+
+      <!-- 상단 메인 탭 -->
+      <nav class="flex bg-[#F2F4F6] p-1 rounded-2xl">
+        <button
+          id="nav-tab-mc"
+          onclick="switchMainTab('mc')"
+          class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-[#3182F6] shadow-sm"
+        >
+          1. 객관식 6문항 실전
+        </button>
+        <button
+          id="nav-tab-essay"
+          onclick="switchMainTab('essay')"
+          class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#6B7684] hover:text-[#191F28]"
+        >
+          2. 서술형 2문항 암기·모의답안
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =====================================================================
+         [탭 1] 객관식 6문항 실전
+    ====================================================================== -->
+    <section id="view-mc" class="space-y-5">
+
+      <!-- 상단 컨트롤 패널 -->
+      <div class="toss-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- 전체 보기 / 오답만 보기 필터 -->
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-filter-all"
+              onclick="setMcFilter('all')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#E8F3FF] text-[#3182F6] transition-colors"
+            >
+              전체 보기 (<span id="badge-total-count">6</span>)
+            </button>
+            <button
+              id="btn-filter-wrong"
+              onclick="setMcFilter('wrong')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F2F4F6] text-[#4E5968] hover:bg-gray-200 transition-colors"
+            >
+              오답만 보기 (<span id="badge-wrong-count">0</span>)
+            </button>
+          </div>
+
+          <!-- 즉시 채점 vs 6문항 일괄 채점 모드 -->
+          <div class="flex items-center gap-1.5 bg-[#F2F4F6] p-1 rounded-xl">
+            <button
+              id="btn-mode-instant"
+              onclick="setMcSolveMode('instant')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#191F28] shadow-sm transition-all"
+            >
+              즉시 채점 모드
+            </button>
+            <button
+              id="btn-mode-exam"
+              onclick="setMcSolveMode('exam')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] hover:text-[#191F28] transition-all"
+            >
+              6문항 일괄 채점 모드
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+          <!-- 선지 무작위 셔플 토글 -->
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              id="toggle-shuffle"
+              checked
+              onchange="toggleShuffleOptions()"
+              class="sr-only peer"
+            />
+            <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#00C49A] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            <span class="text-xs sm:text-sm font-bold text-[#333D4B]">
+              선지 순서 무작위 셔플 <span class="text-[#00C49A] font-extrabold">(내용 기준 채점)</span>
+            </span>
+          </label>
+
+          <!-- 선지 다시 섞어 풀기 버튼 -->
+          <button
+            onclick="reshuffleAndReset()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#191F28] text-white hover:bg-[#333D4B] active:scale-95 transition-all flex items-center gap-1.5"
+          >
+            <span>↻ 선지 다시 섞어 풀기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 진행률 & 점수 요약 바 -->
+      <div class="toss-card p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <div class="flex items-center justify-between text-xs font-bold mb-2">
+            <span id="mc-progress-text" class="text-[#4E5968]">1 / 6 문항</span>
+            <span id="mc-score-text" class="text-[#3182F6]">정답률 0% (0/0)</span>
+          </div>
+          <div class="w-full h-2 bg-[#F2F4F6] rounded-full overflow-hidden">
+            <div
+              id="mc-progress-bar"
+              class="h-full bg-gradient-to-r from-[#3182F6] to-[#00C49A] rounded-full transition-all duration-300"
+              style="width: 16.66%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 일괄 채점 제출 버튼 -->
+        <button
+          id="btn-submit-exam"
+          onclick="submitExamMode()"
+          class="hidden px-4 py-2.5 rounded-xl bg-[#00C49A] hover:bg-[#00B08A] text-white text-xs font-extrabold shadow-sm transition-all shrink-0"
+        >
+          6문항 일괄 채점하기
+        </button>
+      </div>
+
+      <!-- 객관식 문항 카드 -->
+      <div id="mc-card-container" class="toss-card p-5 sm:p-8 space-y-6">
+        <!-- JS 동적 렌더링 -->
+      </div>
+
+      <!-- 하단 이전/다음 내비게이션 -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button
+          id="btn-prev-q"
+          onclick="goPrevQuestion()"
+          class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-white border border-gray-200 text-sm font-bold text-[#4E5968] hover:bg-gray-50 disabled:opacity-40 disabled:pointer-events-none transition-all"
+        >
+          ← 이전 문항
+        </button>
+
+        <div id="mc-dots-container" class="hidden sm:flex items-center gap-2">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <button
+          id="btn-next-q"
+          onclick="goNextQuestion()"
+          class="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-[#3182F6] hover:bg-[#1B64DA] text-sm font-bold text-white shadow-sm transition-all"
+        >
+          다음 문항 →
+        </button>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         [탭 2] 서술형 2문항 암기·모의답안
+    ====================================================================== -->
+    <section id="view-essay" class="hidden space-y-8">
+
+      <!-- 상단 안내 & 일괄 빈칸 토글 배너 -->
+      <div class="toss-card p-6 sm:p-7 bg-gradient-to-br from-[#191F28] to-[#2B3442] text-white">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#00C49A]/20 text-[#00C49A] text-xs font-extrabold">
+              <span>서술형 2문항 완벽 대비</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">
+              핵심 구조 암기 & 실전 모의답안 작성
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+              상단 <strong>핵심 구조 암기 카드</strong>에서 빈칸을 터치해 인출 연습을 한 뒤, 하단 <strong>실전 모의답안 작성기</strong>에서 문제 원문을 보며 직접 답안을 작성해 보세요.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              onclick="setAllEssayKeywords(false)"
+              class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors"
+            >
+              빈칸 모두 가리기
+            </button>
+            <button
+              onclick="setAllEssayKeywords(true)"
+              class="px-3.5 py-2.5 rounded-xl bg-[#3182F6] hover:bg-[#1B64DA] text-xs font-bold text-white shadow-sm transition-colors"
+            >
+              빈칸 모두 보이기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 영역 A: 상단 핵심 구조 암기 카드 (2문항) -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-base sm:text-lg font-extrabold text-[#191F28] flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#E8F3FF] text-[#3182F6] text-xs flex items-center justify-center font-extrabold">A</span>
+            핵심 구조 암기 카드 (클릭하여 빈칸 가리기/보이기)
+          </h3>
+        </div>
+        <div id="essay-memorize-container" class="space-y-5">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 영역 B: 하단 실전 모의답안 작성기 (문제 원문 박스 포함 2문항) -->
+      <div class="space-y-4 pt-2">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-base sm:text-lg font-extrabold text-[#191F28] flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#E6F9F5] text-[#00A884] text-xs flex items-center justify-center font-extrabold">B</span>
+            실전 모의답안 작성기 (문제 원문 확인 & 실시간 키워드 채점)
+          </h3>
+        </div>
+        <div id="essay-writer-container" class="space-y-6">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 하단 토스트 알림 (alert 미사용) -->
+  <div
+    id="toast-container"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
+  >
+    <div id="toast-text" class="bg-[#191F28]/95 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl backdrop-blur-md">
+      알림 메시지
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 객관식 6문항 데이터 (지정된 6문항 정확히 수록)
+    // =========================================================================
+    const MC_QUESTIONS = [
+      {
+        id: 1,
+        category: "피드백의 유형",
+        question: "교사가 학생에게 다음과 같은 피드백을 제공했다. 이 피드백의 유형으로 가장 적절한 것은?",
+        passage: "\"지난번 과제 때 문제가 됐던 부분을 잘 수정해서 코드가 알아보기 쉽게 됐구나. 이제 주석을 다는 것만 신경 쓰면 되겠어.\"",
+        options: [
+          "기준 참조 피드백",
+          "목표 참조 피드백",
+          "스캐폴딩 피드백",
+          "자기 참조 피드백",
+          "확인 피드백"
+        ],
+        answerText: "자기 참조 피드백",
+        explanation: "학생 자신의 과거 수행('지난번 과제 때 문제가 됐던 부분')과 현재 수행('잘 수정해서 코드가 알아보기 쉽게 됨')을 비교하여 진전 여부를 알려주는 것은 '자기 참조 피드백'입니다."
+      },
+      {
+        id: 2,
+        category: "비공식적 평가(관찰)",
+        question: "1. 아래 <보기>가 설명하는 개념을 평가에 적용할 시 고려해야할 점에 대해 가장 적절하지 않은 것을 고르시오. (교재 125~133p)",
+        passage: "<보기>\n교사가 학생의 행동을 관찰하는 것은 가장 대표적인 비공식적 평가활동이다. 이러한 평가활동은 정해진 형식이나 절차가 없다는 점에서 비구조적이지만 임의적인 것은 아니다.",
+        options: [
+          "교사는 학생의 몸짓에 관심을 기울여야한다.",
+          "교사는 목소리와 관련된 신호에 관심을 기울여야 한다.",
+          "교사는 학생의 표정에 관심을 기울여 정보를 얻을 수 있다.",
+          "비언어적 행동을 평가하는 것은 정보를 얻기 좋다.",
+          "언어적인 메시지와 비언어적인 메시지를 함께 고려해야 한다"
+        ],
+        answerText: "비언어적 행동을 평가하는 것은 정보를 얻기 좋다.",
+        explanation: "비언어적 행동(몸짓, 표정, 목소리 신호 등)은 맥락과 개인에 따라 다의적으로 해석될 수 있어 단순히 정보를 얻기 좋다고 단정할 수 없으며, 반드시 언어적 메시지와 맥락을 함께 고려해 신중히 해석해야 합니다."
+      },
+      {
+        id: 3,
+        category: "형성평가의 수준별 연속성",
+        question: "다음은 어느 학교 교사들의 형성평가 실행 사례이다. McMillan(2010)이 제시한 형성평가의 수준별 연속성 관점에서 볼 때, '높은 수준'의 형성평가에 가장 가까운 사례는?",
+        passage: "",
+        options: [
+          "김 교사: 한 단원이 끝난 후 미리 계획된 객관식 퀴즈를 실시하고, 다음 날 채점 결과를 학생들에게 나누어 주었다.",
+          "이 교사: 수업 중 학생들의 질문을 받고 즉시 구체적인 피드백을 제공했으며, 학생들의 이해도에 맞춰 당초 수업계획을 유동적으로 수정했다.",
+          "박 교사: 학생들이 시험 통과라는 외재적 목표를 달성할수 있도록 교사 주도로 평가 과제를 선정하고, 결과의 원인을 학생의 성취도에서 찾았다.",
+          "최 교사: 공식적인 교사-학생 역할에 따라 학생들에게 표준화된 시험지를 배부하고, 학생 스스로 평가에 참여하는 절차는 생략했다.",
+          "정 교사: 수업과 평가가 모두 종료된 시점에 점수를 통보하며, 성취도가 높은 학생들에게 운이 좋았다고 격려했다."
+        ],
+        answerText: "이 교사: 수업 중 학생들의 질문을 받고 즉시 구체적인 피드백을 제공했으며, 학생들의 이해도에 맞춰 당초 수업계획을 유동적으로 수정했다.",
+        explanation: "McMillan(2010)의 '높은 수준' 형성평가는 수업 중 즉시 이루어지며, 구체적이고 서술적인 피드백을 제공하고, 학생의 이해도에 맞추어 당초 수업 계획을 유동적으로 수정하는 특징을 보입니다."
+      },
+      {
+        id: 4,
+        category: "비공식적 관찰 오류",
+        question: "다음은 '비공식적 관찰'을 통해 학습증거를 수집할 때 교사가 범할 수 있는 오류에 대한 설명이다. 제시된 사례에 해당하는 오류는 무엇인가?",
+        passage: "<사례>\n김 교사는 평소 수학 발표를 매우 논리적으로 잘하는 A 학생을 보며, A 학생이 모둠 협력 활동이나 과학 실험 설계 등 다른 교과와 영역에서도 당연히 뛰어난 역량을 발휘할 것이라고 가정하고 관찰을 기록하였다.",
+        options: [
+          "최신 효과",
+          "호손 효과",
+          "후광 효과",
+          "첫인상 효과",
+          "편파적 표집"
+        ],
+        answerText: "후광 효과",
+        explanation: "특정 영역(수학 발표 논리성)에서 형성된 긍정적·부정적 인상이 다른 교과 및 행동 영역(모둠 협력, 과학 실험 설계)의 관찰과 판단에까지 일반화되어 영향을 미치는 오류는 '후광 효과'입니다."
+      },
+      {
+        id: 5,
+        category: "높은 수준의 형성평가",
+        question: "다음 중 높은 수준의 형성평가에 대한 설명으로 가장 적절한 것은?",
+        passage: "",
+        options: [
+          "교사가 계획한 객관식 평가를 수업이 끝난 뒤 실시한다.",
+          "학생의 수행 결과를 점수로 기록하여 성취 수준을 확인한다.",
+          "평가 결과에 따라 미리 정해진 방식으로 동일하게 수업한다.",
+          "교사와 학생이 평가에 참여하고 학생의 자기평가를 포함한다.",
+          "평가의 객관성을 높이기 위해 비공식적 관찰은 사용하지 않는다."
+        ],
+        answerText: "교사와 학생이 평가에 참여하고 학생의 자기평가를 포함한다.",
+        explanation: "높은 수준의 형성평가는 교사와 학생이 평가 과정에 함께 참여하며, 학생의 자기평가와 동료평가를 포함해 학습자의 자기주도적 학습을 촉진합니다."
+      },
+      {
+        id: 6,
+        category: "비공식적 관찰 오류 (133쪽 <표 4.5>)",
+        question: "2. 다음 <사례>에서 김교사가 범한 관찰 오류로 가장 적절한것은? [3점] 133쪽 <표 4.5>",
+        passage: "<사례>\n김교사는 한학기동안 과학실험시간에 발표를 머뭇거리는 민수를 관찰해왔다. 이를 근거로 국어 토론시간에도 민수가 소극적일 것이라고 판단하여 발언기회를 주지않았다",
+        options: [
+          "관찰자 편향",
+          "첫인상 효과",
+          "최신 효과",
+          "편파적 표집",
+          "후광 효과"
+        ],
+        answerText: "후광 효과",
+        explanation: "한 상황(과학실험시간)에서 관찰된 특정 행동 특성이 다른 교과 및 상황(국어 토론시간)의 행동 판단에까지 전이·일반화되는 오류는 '후광 효과'입니다."
+      }
+    ];
+
+    // =========================================================================
+    // 2. 서술형 2문항 데이터 (암기 카드 + 모의답안 작성기)
+    // =========================================================================
+    const ESSAY_QUESTIONS = [
+      {
+        id: "essay1",
+        badge: "서술형 문항 1",
+        fullQuestion: "1. 측정학적 관점의 신뢰도 종류를 설명하고 교실평가에서 신뢰도의 의미와 신뢰도 향상 방안에 관하여 논하시오.",
+        sections: [
+          {
+            subtitle: "① 측정학적 관점의 신뢰도 종류",
+            html: `
+              <ul class="space-y-2 text-sm leading-relaxed text-[#333D4B]">
+                <li>• <strong>재검사 신뢰도:</strong> 동일한 검사를 일정한 <span class="kw-blank" onclick="toggleKw(this)">시간 간격</span>을 두고 동일 집단에 2회 실시하여 얻은 두 점수 간 상관계수로, <span class="kw-blank" onclick="toggleKw(this)">시간적 안정성</span>을 검증한다.</li>
+                <li>• <strong>동형검사 신뢰도:</strong> 동일한 내용을 측정하도록 제작된 두 개의 <span class="kw-blank" onclick="toggleKw(this)">동형 검사</span> 점수 간 상관계수로, 두 검사 간의 <span class="kw-blank" onclick="toggleKw(this)">동등성</span>을 검증한다.</li>
+                <li>• <strong>내적일관성 신뢰도:</strong> ① 한 검사를 전후반·기우반으로 나누어 두 부분 점수 간 상관을 산출하는 <span class="kw-blank" onclick="toggleKw(this)">반분검사 신뢰도</span>와 ② 한 검사 내 모든 문항 간 일관성·동질성을 측정하는 <span class="kw-blank" onclick="toggleKw(this)">문항내적일관성 신뢰도</span>(Cronbach α, KR-20 등)로 구분된다.</li>
+              </ul>
+            `
+          },
+          {
+            subtitle: "② 교실평가에서 신뢰도의 의미",
+            html: `
+              <p class="text-sm leading-relaxed text-[#333D4B]">
+                교실평가에서 신뢰도는 측정의 일관성과 정확성을 바탕으로 <span class="kw-blank" onclick="toggleKw(this)">의사결정의 일관성</span>을 확보하는 것을 의미한다. 평가 결과에 따른 의사결정의 <span class="kw-blank" onclick="toggleKw(this)">중요도와 지속성</span>(예: 특수교육 배정 등 개별 학생에게 중대한 영향)이 높을수록 높은 신뢰도가 요구되며, 집단 수준의 덜 중요한 결정(예: 일부 단원 복습 여부)에는 상대적으로 낮은 신뢰도도 허용된다.
+              </p>
+            `
+          },
+          {
+            subtitle: "③ 교실평가 신뢰도 향상 방안 (교재 p.99 및 [그림 3.9])",
+            html: `
+              <ul class="space-y-2 text-sm leading-relaxed text-[#333D4B]">
+                <li>• <strong>명확하고 구체적인 지침 제공:</strong> 평가도구의 응답 방법 및 채점을 위한 구체적 지침(<span class="kw-blank" onclick="toggleKw(this)">채점 기준·루브릭</span>)을 제공한다.</li>
+                <li>• <strong>충분한 문항 수 확보 및 시행 빈도 증대:</strong> 동일 조건일 때 문항 수가 많을수록 신뢰도가 증가하며, 특히 문항 수보다 <span class="kw-blank" onclick="toggleKw(this)">시행 빈도</span>를 늘려 적은 문항이라도 자주 시행하는 것이 유용하다.</li>
+                <li>• <strong>적정 난이도와 양질의 문항 제작:</strong> 너무 쉽거나 어렵지 않은 <span class="kw-blank" onclick="toggleKw(this)">보통 수준의 적정 난이도</span>와 <span class="kw-blank" onclick="toggleKw(this)">변별력</span>이 높고 명료하게 잘 개발된 문항을 제작한다.</li>
+                <li>• <strong>채점의 객관성 확보:</strong> 선다형 문항 활용, <span class="kw-blank" onclick="toggleKw(this)">서로 독립적인 평정자</span>·관찰자 참여를 통해 객관성을 높인다.</li>
+                <li>• <strong>교과협의회 및 팀 접근방식(Team Approach):</strong> <span class="kw-blank" onclick="toggleKw(this)">교과협의회</span>(작은 규모의 경우 학년협의회 등) 및 <span class="kw-blank" onclick="toggleKw(this)">팀 접근방식</span>을 통해 교사 간 평가 결과와 의사결정을 비교·검증한다.</li>
+                <li>• <strong>외적 오차 요인 제거 및 반복 시행:</strong> 오차를 유발하는 외적 요인을 제거·감소시키고 결과가 일관될 때까지 반복 시행한다.</li>
+              </ul>
+            `
+          }
+        ],
+        keywords: [
+          "재검사 신뢰도",
+          "동형검사 신뢰도",
+          "내적일관성 신뢰도",
+          "반분검사 신뢰도",
+          "문항내적일관성 신뢰도",
+          "의사결정의 일관성",
+          "지침",
+          "채점 기준",
+          "시행 빈도",
+          "난이도",
+          "객관성",
+          "교과협의회",
+          "팀 접근방식",
+          "외적 요인"
+        ],
+        modelAnswer: `[1. 측정학적 관점의 신뢰도 종류] 측정학적 관점에서 신뢰도는 크게 세 가지로 구분된다. 첫째, 재검사 신뢰도는 동일 검사를 일정한 시간 간격을 두고 동일 집단에 2회 실시하여 얻은 두 점수 간 상관계수로 시간적 안정성을 검증한다. 둘째, 동형검사 신뢰도는 동일 내용을 측정하도록 제작된 두 개의 동형 검사 점수 간 상관계수로 동등성을 검증한다. 셋째, 내적일관성 신뢰도는 한 검사를 전후반·기우반으로 나누어 두 부분 점수 간 상관을 산출하는 반분검사 신뢰도와 한 검사 내 모든 문항 간 일관성·동질성을 측정하는 문항내적일관성 신뢰도(Cronbach α, KR-20 등)로 나뉜다.\n\n[2. 교실평가에서 신뢰도의 의미] 교실평가에서 신뢰도는 측정의 일관성과 정확성을 바탕으로 '의사결정의 일관성'을 확보하는 것을 의미한다. 평가 결과에 따른 의사결정의 중요도와 지속성(예: 특수교육 배정 등 개별 학생에게 중대한 영향)이 높을수록 높은 신뢰도가 요구되며, 집단 수준의 덜 중요한 결정(예: 일부 단원 복습 여부)에는 상대적으로 낮은 신뢰도도 허용된다.\n\n[3. 교실평가 신뢰도 향상 방안] 첫째, 평가도구의 응답 방법 및 채점을 위한 명확하고 구체적인 지침(채점 기준·루브릭)을 제공한다. 둘째, 충분한 수의 문항·과제를 확보하되, 문항 수보다 시행 빈도를 늘려 적은 문항이라도 자주 시행하는 것이 유용하다. 셋째, 너무 쉽거나 어렵지 않은 보통 수준의 적정 난이도와 변별력이 높고 명료한 양질의 문항을 제작한다. 넷째, 선다형 문항 활용과 서로 독립적인 평정자·관찰자 참여로 채점의 객관성을 확보한다. 다섯째, 교과협의회(작은 규모의 경우 학년협의회 등) 및 팀 접근방식(team approach)을 통해 교사 간 평가 결과와 의사결정을 비교·검증한다. 여섯째, 오차를 유발하는 외적 요인을 제거·감소시키고 결과가 일관될 때까지 반복 시행한다.`,
+        gradingPoints: [
+          "측정학적 신뢰도 3종(재검사, 동형검사, 내적일관성[반분검사·문항내적일관성])의 개념과 산출 원리 정확히 서술",
+          "교실평가 신뢰도의 핵심 의미인 '의사결정의 일관성'과 의사결정의 중요도·지속성에 따른 수준 차이 서술",
+          "교재 p.99 및 [그림 3.9]의 신뢰도 향상 방안(지침·채점기준, 문항 수·시행 빈도, 적정 난이도·변별력, 채점 객관성·독립 평정자, 교과협의회·팀 접근방식, 외적 오차 제거) 4가지 이상 구체적 제시"
+        ]
+      },
+      {
+        id: "essay2",
+        badge: "서술형 문항 2",
+        fullQuestion: "2. (교실평가) 정의적 특성의 개념을 설명하고 정의적 특성 평가에서 발생할 수 있는 신뢰도와 타당도 문제를 논한 후 정의적 특성을 평가할 수 있는 방법을 제시하시오.",
+        sections: [
+          {
+            subtitle: "① 정의적 특성의 개념",
+            html: `
+              <p class="text-sm leading-relaxed text-[#333D4B]">
+                인지적 학업성취와 구별되는 <span class="kw-blank" onclick="toggleKw(this)">비인지적 성향(기질)과 능력</span>으로, 학습에 대한 <span class="kw-blank" onclick="toggleKw(this)">태도, 흥미, 가치관, 자기효능감</span>(학습 능력이 있다는 믿음), 책임감, 자기조절, 정서 및 동기 등을 포함한다.
+              </p>
+            `
+          },
+          {
+            subtitle: "② 정의적 특성 평가에서 발생할 수 있는 신뢰도와 타당도 문제",
+            html: `
+              <ul class="space-y-2 text-sm leading-relaxed text-[#333D4B]">
+                <li>• <strong>개념 및 용어 정의의 모호성 (타당도 저해):</strong> 각 특성의 경계가 불분명하여 측정 대상을 정확히 규정하기 어려워 <span class="kw-blank" onclick="toggleKw(this)">구인 타당도</span>를 저해한다.</li>
+                <li>• <strong>감정·기질의 일시적·상황적 변동성 (신뢰도 저해):</strong> 어린아이나 사춘기 학생은 감정이 쉽게 변하므로 한 번의 측정만으로는 지배적 기질을 대표하기 어려워 <span class="kw-blank" onclick="toggleKw(this)">신뢰도</span>를 저해한다.</li>
+                <li>• <strong>반응 왜곡 및 관찰 편견 (타당도 저해):</strong> 학생이 성적·평가 불이익을 우려하거나 교사를 기쁘게 하려는 <span class="kw-blank" onclick="toggleKw(this)">사회적 바람직성</span>·방어적 태도로 거짓 응답할 가능성이 높고, 교사의 관찰 편견 및 타당도 근거 부족 문제가 발생한다.</li>
+              </ul>
+            `
+          },
+          {
+            subtitle: "③ 정의적 특성을 평가할 수 있는 방법 3가지 (교재 p.335)",
+            html: `
+              <ul class="space-y-2 text-sm leading-relaxed text-[#333D4B]">
+                <li>• <strong>1) 교사의 관찰:</strong> 목표 특성과 관련된 긍정적 <span class="kw-blank" onclick="toggleKw(this)">접근 행동</span>(질문하기, 교정적 피드백 추구, 다른 학생 돕기)과 부정적 <span class="kw-blank" onclick="toggleKw(this)">회피 행동</span> 목록을 구체화하여 체계적·비체계적 관찰 후 <span class="kw-blank" onclick="toggleKw(this)">일화기록, 체크리스트, 평정척도</span> 등으로 기록한다.</li>
+                <li>• <strong>2) 교사의 인터뷰:</strong> 학생과의 직접 대화를 통해 행동 이면의 내면적 태도와 신념을 심층 파악한다.</li>
+                <li>• <strong>3) 학생의 자기보고:</strong> <span class="kw-blank" onclick="toggleKw(this)">기술형 자기보고</span> 및 <span class="kw-blank" onclick="toggleKw(this)">추론형 자기보고</span>를 활용하되, 거짓 응답 방지를 위해 일차적으로 <span class="kw-blank" onclick="toggleKw(this)">무기명 자기보고</span>를 활용하고, <span class="kw-blank" onclick="toggleKw(this)">다중 접근법</span>과 장기간 반복 측정을 병행하여 신뢰도·타당도를 보완한다.</li>
+              </ul>
+            `
+          }
+        ],
+        keywords: [
+          "비인지적 성향",
+          "태도",
+          "흥미",
+          "가치관",
+          "자기효능감",
+          "모호성",
+          "일시적",
+          "사회적 바람직성",
+          "교사의 관찰",
+          "접근 행동",
+          "회피 행동",
+          "교사의 인터뷰",
+          "자기보고",
+          "무기명",
+          "다중 접근법"
+        ],
+        modelAnswer: `[1. 정의적 특성의 개념] 정의적 특성은 인지적 학업성취와 구별되는 비인지적 성향(기질)과 능력으로, 학습에 대한 태도, 흥미, 가치관, 자기효능감(학습 능력이 있다는 믿음), 책임감, 자기조절, 정서 및 동기 등을 포함한다.\n\n[2. 신뢰도와 타당도 문제] 첫째, 개념 및 용어 정의의 모호성으로 인해 각 특성의 경계가 불분명하여 측정 대상을 정확히 규정하기 어려워 타당도가 저해된다. 둘째, 감정·기질의 일시적·상황적 변동성으로 인해 어린아이나 사춘기 학생은 감정이 쉽게 변하므로 한 번의 측정만으로는 지배적 기질을 대표하기 어려워 신뢰도가 저해된다. 셋째, 학생이 성적·평가 불이익을 우려하거나 교사를 기쁘게 하려는 사회적 바람직성·방어적 태도로 거짓 응답할 가능성이 높고, 교사의 관찰 편견 및 타당도 근거 부족으로 타당도가 저해된다.\n\n[3. 정의적 특성 평가 방법 3가지] 첫째, 교사의 관찰이다. 목표 특성과 관련된 긍정적 '접근 행동'(질문하기, 교정적 피드백 추구, 다른 학생 돕기)과 부정적 '회피 행동' 목록을 구체화하여 체계적·비체계적 관찰 후 일화기록, 체크리스트, 평정척도 등으로 기록한다. 둘째, 교사의 인터뷰이다. 학생과의 직접 대화를 통해 내면적 태도와 신념을 심층 파악한다. 셋째, 학생의 자기보고이다. 기술형 자기보고 및 추론형 자기보고를 활용하되, 거짓 응답 방지를 위해 일차적으로 무기명 자기보고를 활용하고, 다중 접근법과 장기간 반복 측정을 병행하여 신뢰도와 타당도를 보완한다.`,
+        gradingPoints: [
+          "정의적 특성의 개념(비인지적 성향·능력, 태도·흥미·가치관·자기효능감 등) 명확히 정의",
+          "신뢰도·타당도 저해 요인 3가지(개념 정의의 모호성, 감정·기질의 일시적 변동성, 사회적 바람직성·반응 왜곡 및 관찰 편견) 논리적 서술",
+          "교재 p.335의 평가 방법 3가지(교사의 관찰[접근·회피 행동 목록, 일화기록·체크리스트·평정척도], 교사의 인터뷰, 학생의 자기보고[기술형·추론형, 무기명, 다중 접근법·반복 측정]) 제시"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 상태 관리 (State)
+    // =========================================================================
+    const state = {
+      mainTab: 'mc',          // 'mc' | 'essay'
+      filter: 'all',          // 'all' | 'wrong'
+      solveMode: 'instant',   // 'instant' | 'exam'
+      shuffleEnabled: true,   // 선지 셔플 기본 ON
+      examSubmitted: false,
+      currentIndex: 0,
+      activeQuestions: [],
+      userAnswers: {},        // { [questionId]: chosenOptionText }
+      wrongIds: new Set()
+    };
+
+    // Fisher-Yates 무작위 셔플 알고리즘
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 4. 객관식 6문항 핵심 로직
+    // =========================================================================
+    function buildActiveQuestions() {
+      const baseList = state.filter === 'wrong'
+        ? MC_QUESTIONS.filter(q => state.wrongIds.has(q.id))
+        : MC_QUESTIONS;
+
+      state.activeQuestions = baseList.map(q => ({
+        ...q,
+        shuffledOptions: state.shuffleEnabled ? shuffleArray(q.options) : [...q.options]
+      }));
+
+      if (state.currentIndex >= state.activeQuestions.length) {
+        state.currentIndex = Math.max(0, state.activeQuestions.length - 1);
+      }
+    }
+
+    function toggleShuffleOptions() {
+      state.shuffleEnabled = document.getElementById('toggle-shuffle').checked;
+      state.activeQuestions = state.activeQuestions.map(q => ({
+        ...q,
+        shuffledOptions: state.shuffleEnabled ? shuffleArray(q.options) : [...q.options]
+      }));
+      renderMcView();
+      showToast(state.shuffleEnabled ? "선지 순서 무작위 셔플이 켜졌습니다." : "원래 선지 순서대로 표시합니다.");
+    }
+
+    function reshuffleAndReset() {
+      state.userAnswers = {};
+      state.examSubmitted = false;
+      state.currentIndex = 0;
+      buildActiveQuestions();
+      updateScoreAndBadges();
+      renderMcView();
+      showToast("6문항의 선택지를 무작위로 다시 섞었습니다!");
+    }
+
+    function setMcFilter(filterType) {
+      if (filterType === 'wrong' && state.wrongIds.size === 0) {
+        showToast("현재 오답으로 기록된 문항이 없습니다.");
+        return;
+      }
+
+      state.filter = filterType;
+      state.currentIndex = 0;
+
+      const btnAll = document.getElementById('btn-filter-all');
+      const btnWrong = document.getElementById('btn-filter-wrong');
+
+      if (filterType === 'all') {
+        btnAll.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#E8F3FF] text-[#3182F6] transition-colors";
+        btnWrong.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F2F4F6] text-[#4E5968] hover:bg-gray-200 transition-colors";
+      } else {
+        btnWrong.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FFECEC] text-[#F04452] transition-colors";
+        btnAll.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F2F4F6] text-[#4E5968] hover:bg-gray-200 transition-colors";
+        state.wrongIds.forEach(id => delete state.userAnswers[id]);
+        state.examSubmitted = false;
+      }
+
+      buildActiveQuestions();
+      updateScoreAndBadges();
+      renderMcView();
+    }
+
+    function setMcSolveMode(mode) {
+      state.solveMode = mode;
+      state.userAnswers = {};
+      state.examSubmitted = false;
+      state.currentIndex = 0;
+
+      const btnInstant = document.getElementById('btn-mode-instant');
+      const btnExam = document.getElementById('btn-mode-exam');
+      const btnSubmit = document.getElementById('btn-submit-exam');
+
+      if (mode === 'instant') {
+        btnInstant.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#191F28] shadow-sm transition-all";
+        btnExam.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] hover:text-[#191F28] transition-all";
+        btnSubmit.classList.add('hidden');
+        showToast("즉시 채점 모드: 선택 즉시 정답과 해설을 확인합니다.");
+      } else {
+        btnExam.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#191F28] shadow-sm transition-all";
+        btnInstant.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] hover:text-[#191F28] transition-all";
+        btnSubmit.classList.remove('hidden');
+        showToast("6문항 일괄 채점 모드: 모두 푼 뒤 한 번에 채점합니다.");
+      }
+
+      buildActiveQuestions();
+      updateScoreAndBadges();
+      renderMcView();
+    }
+
+    function handleSelectOption(questionId, encodedOptionText) {
+      const chosenText = decodeURIComponent(encodedOptionText);
+      const currentQ = state.activeQuestions[state.currentIndex];
+
+      if (state.solveMode === 'instant') {
+        if (state.userAnswers[questionId] !== undefined) return;
+        state.userAnswers[questionId] = chosenText;
+
+        if (chosenText === currentQ.answerText) {
+          state.wrongIds.delete(questionId);
+        } else {
+          state.wrongIds.add(questionId);
+        }
+      } else {
+        if (state.examSubmitted) return;
+        state.userAnswers[questionId] = chosenText;
+      }
+
+      updateScoreAndBadges();
+      renderMcView();
+    }
+
+    function submitExamMode() {
+      const total = state.activeQuestions.length;
+      const answered = state.activeQuestions.filter(q => state.userAnswers[q.id] !== undefined).length;
+
+      if (answered < total) {
+        showToast(`아직 선택하지 않은 문항이 ${total - answered}개 남아 있습니다.`);
+        return;
+      }
+
+      state.examSubmitted = true;
+      state.activeQuestions.forEach(q => {
+        if (state.userAnswers[q.id] === q.answerText) {
+          state.wrongIds.delete(q.id);
+        } else {
+          state.wrongIds.add(q.id);
+        }
+      });
+
+      updateScoreAndBadges();
+      renderMcView();
+      showToast("일괄 채점이 완료되었습니다! 문항별 해설을 확인하세요.");
+    }
+
+    function updateScoreAndBadges() {
+      document.getElementById('badge-total-count').textContent = MC_QUESTIONS.length;
+      document.getElementById('badge-wrong-count').textContent = state.wrongIds.size;
+
+      const gradedQuestions = MC_QUESTIONS.filter(q => {
+        if (state.userAnswers[q.id] === undefined) return false;
+        return state.solveMode === 'instant' || state.examSubmitted;
+      });
+
+      const correctCount = gradedQuestions.filter(q => state.userAnswers[q.id] === q.answerText).length;
+      const gradedCount = gradedQuestions.length;
+
+      if (state.solveMode === 'exam' && !state.examSubmitted) {
+        const pickedCount = Object.keys(state.userAnswers).length;
+        document.getElementById('mc-score-text').textContent = `답안 선택: ${pickedCount} / ${state.activeQuestions.length} 완료`;
+      } else {
+        const pct = gradedCount === 0 ? 0 : Math.round((correctCount / gradedCount) * 100);
+        document.getElementById('mc-score-text').textContent = `정답률 ${pct}% (${correctCount}/${gradedCount})`;
+      }
+    }
+
+    function renderMcView() {
+      const container = document.getElementById('mc-card-container');
+      const total = state.activeQuestions.length;
+
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 space-y-3">
+            <div class="text-4xl">✨</div>
+            <h3 class="text-lg font-extrabold text-[#191F28]">현재 오답 문항이 없습니다!</h3>
+            <p class="text-sm text-[#6B7684]">전체 보기에서 6문항을 다시 섞어 복습해 보세요.</p>
+            <button onclick="setMcFilter('all')" class="mt-2 px-5 py-2.5 rounded-xl bg-[#3182F6] text-white text-xs font-bold">
+              전체 보기로 돌아가기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = state.activeQuestions[state.currentIndex];
+      const userChoice = state.userAnswers[q.id];
+      const hasAnswered = userChoice !== undefined;
+      const showResult = hasAnswered && (state.solveMode === 'instant' || state.examSubmitted);
+      const isCorrect = showResult && userChoice === q.answerText;
+
+      document.getElementById('mc-progress-text').textContent = `${state.currentIndex + 1} / ${total} 문항`;
+      document.getElementById('mc-progress-bar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      const passageHtml = q.passage
+        ? `<div class="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-gray-200/80 text-sm sm:text-[15px] leading-relaxed text-[#333D4B] whitespace-pre-line font-medium">${escapeHtml(q.passage)}</div>`
+        : '';
+
+      const optionsHtml = q.shuffledOptions.map((optText, idx) => {
+        let cardStyle = "bg-white border-gray-200 text-[#191F28]";
+        let numStyle = "bg-[#F2F4F6] text-[#4E5968]";
+        let rightBadge = "";
+
+        if (showResult) {
+          if (optText === q.answerText) {
+            cardStyle = "bg-[#E8F3FF] border-[#3182F6] text-[#1B64DA] ring-1 ring-[#3182F6]";
+            numStyle = "bg-[#3182F6] text-white";
+            rightBadge = `<span class="ml-auto px-2 py-0.5 rounded-md bg-[#3182F6] text-white text-[11px] font-extrabold shrink-0">정답</span>`;
+          } else if (optText === userChoice) {
+            cardStyle = "bg-[#FFECEC] border-[#F04452] text-[#D92D20] ring-1 ring-[#F04452]";
+            numStyle = "bg-[#F04452] text-white";
+            rightBadge = `<span class="ml-auto px-2 py-0.5 rounded-md bg-[#F04452] text-white text-[11px] font-extrabold shrink-0">내 선택</span>`;
+          } else {
+            cardStyle = "bg-[#F9FAFB] border-gray-100 text-[#8B95A1] opacity-60";
+          }
+        } else if (hasAnswered && optText === userChoice) {
+          cardStyle = "bg-[#E8F3FF]/60 border-[#3182F6] text-[#1B64DA] ring-1 ring-[#3182F6]";
+          numStyle = "bg-[#3182F6] text-white";
+          rightBadge = `<span class="ml-auto text-xs font-extrabold text-[#3182F6] shrink-0">선택됨</span>`;
+        }
+
+        const encodedOpt = encodeURIComponent(optText);
+        return `
+          <button
+            onclick="handleSelectOption(${q.id}, '${encodedOpt}')"
+            ${showResult ? 'disabled' : ''}
+            class="option-card w-full text-left p-4 border flex items-start gap-3.5 ${cardStyle}"
+          >
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 transition-colors ${numStyle}">
+              ${idx + 1}
+            </span>
+            <span class="text-sm sm:text-[15px] leading-snug font-semibold flex-1">${escapeHtml(optText)}</span>
+            ${rightBadge}
+          </button>
+        `;
+      }).join('');
+
+      const explanationHtml = showResult
+        ? `
+          <div class="p-4 sm:p-5 rounded-2xl animate-fade-up ${isCorrect ? 'bg-[#E6F9F5] border border-[#00C49A]/30' : 'bg-[#FFF5F5] border border-red-200/70'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isCorrect ? 'bg-[#00C49A] text-white' : 'bg-[#F04452] text-white'}">
+                ${isCorrect ? '정답입니다!' : '오답입니다 — 핵심 해설'}
+              </span>
+              <span class="text-[11px] font-semibold text-[#6B7684]">
+                *정답 번호가 아닌 텍스트 일치 여부로 채점됨
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed text-[#333D4B] font-medium pt-1">
+              ${escapeHtml(q.explanation)}
+            </p>
+          </div>
+        `
+        : '';
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center px-3 py-1 rounded-xl bg-[#F2F4F6] text-[#4E5968] text-xs font-bold">
+              문항 ${q.id} · ${escapeHtml(q.category)}
+            </span>
+            ${state.wrongIds.has(q.id) ? '<span class="px-2.5 py-1 rounded-lg bg-[#FFECEC] text-[#F04452] text-xs font-bold">오답 기록됨</span>' : ''}
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold leading-snug text-[#191F28]">
+            ${escapeHtml(q.question)}
+          </h2>
+          ${passageHtml}
+        </div>
+
+        <div class="space-y-2.5">
+          ${optionsHtml}
+        </div>
+
+        ${explanationHtml}
+      `;
+
+      document.getElementById('btn-prev-q').disabled = state.currentIndex === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      nextBtn.textContent = state.currentIndex === total - 1 ? "1번 문항으로 ↺" : "다음 문항 →";
+
+      renderQuestionDots();
+    }
+
+    function renderQuestionDots() {
+      const dotsEl = document.getElementById('mc-dots-container');
+      dotsEl.innerHTML = state.activeQuestions.map((q, idx) => {
+        const userAns = state.userAnswers[q.id];
+        const showRes = userAns !== undefined && (state.solveMode === 'instant' || state.examSubmitted);
+
+        let dotStyle = "bg-gray-200 text-[#6B7684] hover:bg-gray-300";
+        if (idx === state.currentIndex) {
+          dotStyle = "bg-[#191F28] text-white scale-110 shadow-sm";
+        } else if (showRes) {
+          dotStyle = userAns === q.answerText ? "bg-[#00C49A] text-white" : "bg-[#F04452] text-white";
+        } else if (userAns !== undefined) {
+          dotStyle = "bg-[#3182F6] text-white";
+        }
+
+        return `
+          <button
+            onclick="jumpToQuestion(${idx})"
+            class="w-8 h-8 rounded-full text-xs font-extrabold transition-all ${dotStyle}"
+          >
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goPrevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderMcView();
+      }
+    }
+
+    function goNextQuestion() {
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex++;
+      } else {
+        state.currentIndex = 0;
+      }
+      renderMcView();
+    }
+
+    function jumpToQuestion(idx) {
+      state.currentIndex = idx;
+      renderMcView();
+    }
+
+    // =========================================================================
+    // 5. 서술형 2문항 암기 카드 & 실전 모의답안 작성기 렌더링
+    // =========================================================================
+    function renderEssayView() {
+      // [상단] A. 핵심 구조 암기 카드 (2문항)
+      const memorizeContainer = document.getElementById('essay-memorize-container');
+      memorizeContainer.innerHTML = ESSAY_QUESTIONS.map(item => `
+        <article class="toss-card p-5 sm:p-7 space-y-5">
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 rounded-xl bg-[#E8F3FF] text-[#3182F6] text-xs font-extrabold">
+              ${item.badge} · 핵심 암기
+            </span>
+            <h4 class="text-base sm:text-lg font-extrabold text-[#191F28] leading-snug">
+              ${escapeHtml(item.fullQuestion)}
+            </h4>
+          </div>
+
+          <div class="space-y-3">
+            ${item.sections.map(sec => `
+              <div class="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-gray-200/70 space-y-2.5">
+                <h5 class="text-xs sm:text-sm font-extrabold text-[#191F28]">
+                  ${escapeHtml(sec.subtitle)}
+                </h5>
+                ${sec.html}
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      // [하단] B. 실전 모의답안 작성기 (각 카드 상단에 문제 원문 박스 크게 표시)
+      const writerContainer = document.getElementById('essay-writer-container');
+      writerContainer.innerHTML = ESSAY_QUESTIONS.map(item => `
+        <article class="toss-card p-5 sm:p-8 space-y-5 border-t-4 border-t-[#3182F6]">
+          <!-- 눈에 잘 띄는 전체 발문(문제 원문) 박스 -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#E8F3FF] border border-[#3182F6]/30 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-[#3182F6] text-white text-xs font-extrabold">
+                ${item.badge} 실전 문제
+              </span>
+              <span class="text-xs font-bold text-[#1B64DA]">
+                문제 원문을 확인하며 직접 서술해 보세요
+              </span>
+            </div>
+            <p class="text-base sm:text-[17px] font-extrabold text-[#191F28] leading-relaxed pt-0.5">
+              ${escapeHtml(item.fullQuestion)}
+            </p>
+          </div>
+
+          <!-- 작성 상태 & 실시간 키워드 카운터 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-[#191F28]">
+              ✍️ 실전 답안 작성란
+            </span>
+            <div class="flex items-center gap-3">
+              <span id="char-counter-${item.id}" class="text-xs font-bold text-[#6B7684]">
+                0자
+              </span>
+              <span class="text-gray-300">|</span>
+              <span id="live-kw-counter-${item.id}" class="text-xs font-extrabold text-[#00A884]">
+                필수 키워드: 0 / ${item.keywords.length}개 포함
+              </span>
+            </div>
+          </div>
+
+          <!-- 서술형 답안 입력 Textarea -->
+          <textarea
+            id="textarea-${item.id}"
+            rows="6"
+            oninput="onEssayInput('${item.id}')"
+            placeholder="위 문제의 요구사항에 맞추어 핵심 개념, 논거, 방안을 체계적으로 작성해 보세요..."
+            class="w-full p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-gray-200 text-sm sm:text-[15px] text-[#191F28] leading-relaxed focus:outline-none focus:bg-white focus:border-[#3182F6] focus:ring-2 focus:ring-[#3182F6]/15 transition-all resize-y"
+          ></textarea>
+
+          <!-- 실시간 필수 키워드 체크 배지 -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold text-[#8B95A1]">실시간 채점 키워드 체크 (답안에 단어가 포함되면 민트색으로 점등됩니다)</span>
+            <div id="kw-chips-${item.id}" class="flex flex-wrap gap-1.5">
+              ${item.keywords.map(kw => `
+                <span data-kw="${escapeHtml(kw)}" class="px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#6B7684] text-[11px] font-bold transition-colors">
+                  #${escapeHtml(kw)}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 하단 액션 버튼 (작성 내용 초기화 / 모범 답안 및 채점 포인트 펼쳐보기) -->
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+            <button
+              onclick="clearEssayInput('${item.id}')"
+              class="px-4 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-gray-200 text-[#4E5968] text-xs font-bold transition-colors"
+            >
+              작성 내용 초기화
+            </button>
+            <button
+              id="btn-toggle-model-${item.id}"
+              onclick="toggleModelAnswer('${item.id}')"
+              class="px-5 py-2.5 rounded-xl bg-[#3182F6] hover:bg-[#1B64DA] text-white text-xs font-extrabold shadow-sm transition-all"
+            >
+              모범 답안 및 채점 포인트 펼쳐보기
+            </button>
+          </div>
+
+          <!-- 모범 답안 및 채점 포인트 패널 (독립 토글) -->
+          <div id="model-box-${item.id}" class="hidden p-4 sm:p-6 rounded-2xl bg-[#F8FAFC] border border-[#3182F6]/30 space-y-4 animate-fade-up">
+            <div id="grade-summary-${item.id}" class="p-3.5 rounded-xl bg-[#E8F3FF] text-xs sm:text-sm font-extrabold text-[#1B64DA]"></div>
+
+            <div class="space-y-2">
+              <h5 class="text-xs sm:text-sm font-extrabold text-[#191F28] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#00C49A]"></span>
+                핵심 채점 포인트
+              </h5>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-[#333D4B] font-medium pl-1">
+                ${item.gradingPoints.map(pt => `<li>• ${escapeHtml(pt)}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white text-xs sm:text-sm text-[#191F28] leading-relaxed whitespace-pre-line font-medium border border-gray-200/80">
+              <strong class="text-[#3182F6] block mb-1.5">[만점 모범 답안 예시]</strong>${escapeHtml(item.modelAnswer)}
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 개별 빈칸 토글
+    function toggleKw(el) {
+      if (el.classList.contains('kw-blank')) {
+        el.classList.remove('kw-blank');
+        el.classList.add('kw-revealed');
+      } else {
+        el.classList.remove('kw-revealed');
+        el.classList.add('kw-blank');
+      }
+    }
+
+    // 모든 빈칸 일괄 가리기/보이기
+    function setAllEssayKeywords(reveal) {
+      const spans = document.querySelectorAll('#essay-memorize-container span[onclick^="toggleKw"]');
+      spans.forEach(sp => {
+        if (reveal) {
+          sp.classList.remove('kw-blank');
+          sp.classList.add('kw-revealed');
+        } else {
+          sp.classList.remove('kw-revealed');
+          sp.classList.add('kw-blank');
+        }
+      });
+      showToast(reveal ? "모든 암기 빈칸을 표시했습니다." : "모든 암기 빈칸을 가렸습니다.");
+    }
+
+    // 실시간 글자 수 & 필수 키워드 포함 여부 체크
+    function onEssayInput(essayId) {
+      const item = ESSAY_QUESTIONS.find(e => e.id === essayId);
+      const val = document.getElementById(`textarea-${essayId}`).value;
+      const normalizedVal = val.replace(/\s+/g, '');
+
+      // 글자 수 업데이트
+      document.getElementById(`char-counter-${essayId}`).textContent = `${val.length}자`;
+
+      const chipsContainer = document.getElementById(`kw-chips-${essayId}`);
+      const chips = chipsContainer.querySelectorAll('span[data-kw]');
+
+      let hitCount = 0;
+      chips.forEach(chip => {
+        const kw = chip.getAttribute('data-kw');
+        const normalizedKw = kw.replace(/\s+/g, '');
+        if (normalizedVal.includes(normalizedKw)) {
+          hitCount++;
+          chip.className = "px-2.5 py-1 rounded-lg bg-[#E6F9F5] text-[#00A884] border border-[#00C49A]/40 text-[11px] font-extrabold transition-colors";
+        } else {
+          chip.className = "px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#6B7684] text-[11px] font-bold transition-colors";
+        }
+      });
+
+      document.getElementById(`live-kw-counter-${essayId}`).textContent =
+        `필수 키워드: ${hitCount} / ${item.keywords.length}개 포함`;
+    }
+
+    // 작성 내용 초기화
+    function clearEssayInput(essayId) {
+      document.getElementById(`textarea-${essayId}`).value = "";
+      onEssayInput(essayId);
+      showToast("작성한 답안 내용이 초기화되었습니다.");
+    }
+
+    // 모범 답안 및 채점 포인트 펼쳐보기/접기 (독립 토글)
+    function toggleModelAnswer(essayId) {
+      const modelBox = document.getElementById(`model-box-${essayId}`);
+      const toggleBtn = document.getElementById(`btn-toggle-model-${essayId}`);
+      const isHidden = modelBox.classList.contains('hidden');
+
+      if (isHidden) {
+        const item = ESSAY_QUESTIONS.find(e => e.id === essayId);
+        const val = document.getElementById(`textarea-${essayId}`).value.trim();
+        const normalizedVal = val.replace(/\s+/g, '');
+
+        const matched = item.keywords.filter(kw => normalizedVal.includes(kw.replace(/\s+/g, '')));
+        const missing = item.keywords.filter(kw => !normalizedVal.includes(kw.replace(/\s+/g, '')));
+
+        const summaryEl = document.getElementById(`grade-summary-${essayId}`);
+        if (!val) {
+          summaryEl.textContent = `모범 답안과 채점 포인트를 확인하세요 (필수 키워드 총 ${item.keywords.length}개)`;
+        } else {
+          const rate = Math.round((matched.length / item.keywords.length) * 100);
+          summaryEl.innerHTML = `
+            현재 키워드 적중률: ${rate}% (${matched.length} / ${item.keywords.length}개 포함)
+            ${missing.length > 0
+              ? `<span class="block text-xs font-semibold text-[#4E5968] mt-1">💡 추가 포함 권장 키워드: ${escapeHtml(missing.join(', '))}</span>`
+              : `<span class="block text-xs font-bold text-[#00A884] mt-1">🎉 모든 필수 키워드가 답안에 완벽히 포함되었습니다!</span>`}
+          `;
+        }
+
+        modelBox.classList.remove('hidden');
+        toggleBtn.textContent = "모범 답안 및 채점 포인트 접기";
+      } else {
+        modelBox.classList.add('hidden');
+        toggleBtn.textContent = "모범 답안 및 채점 포인트 펼쳐보기";
+      }
+    }
+
+    // =========================================================================
+    // 6. 탭 전환 & 유틸리티
+    // =========================================================================
+    function switchMainTab(tabName) {
+      state.mainTab = tabName;
+      const viewMc = document.getElementById('view-mc');
+      const viewEssay = document.getElementById('view-essay');
+      const tabMc = document.getElementById('nav-tab-mc');
+      const tabEssay = document.getElementById('nav-tab-essay');
+
+      if (tabName === 'mc') {
+        viewMc.classList.remove('hidden');
+        viewEssay.classList.add('hidden');
+        tabMc.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-[#3182F6] shadow-sm";
+        tabEssay.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#6B7684] hover:text-[#191F28]";
+      } else {
+        viewMc.classList.add('hidden');
+        viewEssay.classList.remove('hidden');
+        tabEssay.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-[#3182F6] shadow-sm";
+        tabMc.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#6B7684] hover:text-[#191F28]";
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+
+      container.classList.remove('opacity-0', 'translate-y-2');
+      container.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.remove('opacity-100', 'translate-y-0');
+        container.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 앱 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      buildActiveQuestions();
+      updateScoreAndBadges();
+      renderMcView();
+      renderEssayView();
+    });
+  </script>
+</body>
+</html>
